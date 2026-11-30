@@ -60,6 +60,7 @@ Try it with demo assets on the hosted setup: [ch1bo.github.io/immich-book](https
 You will need:
 
 - An Immich server with API access
+- Immich v3.x (the app uses the v3 SDK and paginated album asset search)
 - An Immich API key with the following permissions:
   - `album.read` - To browse and list albums
   - `asset.read` - To read asset metadata (descriptions, dates, etc.)

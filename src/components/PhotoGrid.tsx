@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import {
-  getAlbumInfo,
+  searchAssets,
   type AlbumResponseDto,
   type AssetResponseDto,
 } from "@immich/sdk";
@@ -220,8 +220,8 @@ const createDynamicStyles = (fontSize: number) => {
     },
     descriptionSide: {
       padding: basePadding,
-      display: "flex",
-      justifyContent: "center",
+      display: "flex" as const,
+      justifyContent: "center" as const,
       backgroundColor: "#F3F4F6",
     },
   };
@@ -436,9 +436,22 @@ function PhotoGrid({ immichConfig, album, onBack }: PhotoGridProps) {
     try {
       setIsLoading(true);
       setError(null);
-      const albumData = await getAlbumInfo({ id: album.id });
+      const albumAssets: AssetResponseDto[] = [];
+      let cursor: string | undefined;
+      do {
+        const result = await searchAssets({
+          metadataSearchDto: {
+            albumIds: [album.id],
+            size: 100,
+            withExif: true,
+            ...(cursor ? { cursor } : {}),
+          },
+        });
+        albumAssets.push(...result.assets.items);
+        cursor = result.assets.nextCursor ?? undefined;
+      } while (cursor);
       // Sort assets by creation date ascending
-      const sorted = albumData.assets.sort((a, b) => {
+      const sorted = albumAssets.sort((a, b) => {
         return (
           new Date(a.fileCreatedAt).getTime() -
           new Date(b.fileCreatedAt).getTime()
